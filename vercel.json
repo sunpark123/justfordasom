@@ -9,7 +9,7 @@
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "js/Manager/ApiManager.js"
+      "dest": "js/Manager/main.js"
     }
   ]
 }
