@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미유 다이어리 - 화장품</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pink: #ffeaf1; --card-bg: #fff9fb; --header-top: #ffd2e2; --header-bot: #ffe9f0;
+      --pink: #e56b8c; --pink-dark: #c94b6e; --border: #f3d4de; --text: #4a353d; --muted: #9a7e88;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; justify-content: center;
+      background: linear-gradient(180deg, #fff3f7 0%, var(--bg-pink) 100%);
+      font-family: 'Nunito', 'Jua', sans-serif; color: var(--text); padding-bottom: 76px;
+    }
+    .phone {
+      width: 100%; max-width: 420px; min-height: 100vh; background: var(--card-bg);
+      box-shadow: 0 18px 45px rgba(216,112,147,0.16); display: flex; flex-direction: column;
+    }
+    .header {
+      background: linear-gradient(180deg, var(--header-top) 0%, var(--header-bot) 100%);
+      padding: 20px 18px 22px; border-bottom: 1.5px solid var(--border);
+    }
+    .header h1 { font-size: 20px; font-weight: 800; }
+    .header p { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+    .body { padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 22px;
+      padding: 14px; box-shadow: 0 8px 18px rgba(229,107,140,0.07);
+    }
+    .field, select.field {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 14px; padding: 9px 12px;
+      font-family: inherit; font-size: 13px; font-weight: 700; color: var(--text); background: #fffcfd; margin-bottom: 9px; outline: none;
+    }
+    .field:focus { border-color: var(--pink); }
+    .btn-pink {
+      width: 100%; border: none; border-radius: 14px; padding: 10px;
+      background: linear-gradient(135deg, #f384a3 0%, var(--pink) 100%);
+      color: #fff; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1.5px solid var(--border); background: #fff; color: var(--muted);
+      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .chip.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+    .item-row {
+      display: flex; gap: 10px; align-items: center; background: #fff;
+      border: 1.5px solid var(--border); border-radius: 18px; padding: 10px;
+    }
+    .thumb {
+      width: 54px; height: 54px; border-radius: 14px; background: #ffeaf1;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 22px; flex-shrink: 0;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .info { flex: 1; min-width: 0; }
+    .cat-badge { font-size: 10px; font-weight: 800; color: var(--pink-dark); background: #ffe2ec; padding: 2px 8px; border-radius: 999px; }
+    .name { font-size: 14px; font-weight: 800; margin-top: 3px; }
+    .actions { display: flex; flex-direction: column; gap: 5px; }
+    .act-btn {
+      border: 1px solid var(--border); background: #fff7fa; color: var(--text);
+      border-radius: 10px; padding: 4px 8px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .act-btn.on { background: #ffe0ea; color: var(--pink-dark); border-color: var(--pink); }
+    .empty-box {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 20px;
+      padding: 20px; text-align: center; color: var(--muted); font-size: 13px; font-weight: 800;
+    }
+    .gacha-out {
+      margin-top: 10px; background: #fff4f8; border-radius: 14px; padding: 11px; text-align: center;
+    }
+    .tabbar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 420px; height: 64px; background: #ffeef4;
+      border-top: 1.5px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20;
+    }
+    .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: var(--muted); font-size: 11px; font-weight: 800; gap: 2px; }
+    .tab span.ico { font-size: 17px; }
+    .tab.active { background: #ffd9e6; color: var(--pink-dark); }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <header class="header">
+      <h1>💄 화장품 관리 & 뽑기</h1>
+      <p>화장품을 추가하고, 찜(♥)과 뽑기 선택(✔)을 관리하세요</p>
+    </header>
+
+    <div class="body">
+      <form class="card" id="addCosForm">
+        <input type="text" id="itemNameInput" class="field" placeholder="화장품 이름 (예: 복숭아 글로우 틴트)" required />
+        <select id="itemCatInput" class="field">
+          <option value="립">립</option>
+          <option value="블러셔">블러셔</option>
+          <option value="아이">아이</option>
+          <option value="베이스">베이스</option>
+          <option value="스킨케어">스킨케어</option>
+        </select>
+        <input type="file" id="itemImgInput" accept="image/*" class="field" />
+        <button type="submit" class="btn-pink">+ 화장품 추가</button>
+      </form>
+
+      <div class="card">
+        <button type="button" class="btn-pink" id="cosDrawBtn">🎲 선택된 화장품 중 랜덤 뽑기</button>
+        <div class="gacha-out" id="cosDrawOut">
+          <div style="font-size:13px; font-weight:800;" id="cosPickedName">뽑기 버튼을 눌러보세요</div>
+          <div style="font-size:12px; color:var(--pink-dark); margin-top:4px; font-family:'Jua',sans-serif;" id="cosPickedComment"></div>
+        </div>
+      </div>
+
+      <div class="chips" id="cosFilterBar">
+        <button type="button" class="chip active" data-cat="ALL">전체</button>
+        <button type="button" class="chip" data-cat="립">립</button>
+        <button type="button" class="chip" data-cat="블러셔">블러셔</button>
+        <button type="button" class="chip" data-cat="아이">아이</button>
+        <button type="button" class="chip" data-cat="베이스">베이스</button>
+        <button type="button" class="chip" data-cat="스킨케어">스킨케어</button>
+      </div>
+
+      <div id="cosListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+    </div>
+
+    <nav class="tabbar">
+      <a href="main.html" class="tab"><span class="ico">🐾</span><span>홈</span></a>
+      <a href="cosmetics.html" class="tab active"><span class="ico">💄</span><span>화장품</span></a>
+      <a href="diary.html" class="tab"><span class="ico">📖</span><span>일기</span></a>
+      <a href="more.html" class="tab"><span class="ico">•••</span><span>더보기</span></a>
+    </nav>
+  </div>
+
+  <script src="main.js"></script>
+  <script>
+    const app = window.MiyuApp;
+    let activeFilter = 'ALL';
+
+    async function renderList() {
+      const container = document.getElementById('cosListContainer');
+      try {
+        const list = await app.fetchAllItems(activeFilter);
+        if (!list || !list.length) {
+          container.innerHTML = '<div class="empty-box">비어있어요</div>';
+          return;
+        }
+
+        container.innerHTML = list.map(it => {
+          const isSelected = it.selected !== false;
+          return `
+            <div class="item-row">
+              <div class="thumb">${it.itemImage ? `<img src="${it.itemImage}" alt="${it.itemName}">` : '✨'}</div>
+              <div class="info">
+                <span class="cat-badge">${it.itemCategori}</span>
+                <div class="name">${it.itemName}</div>
+              </div>
+              <div class="actions">
+                <button type="button" class="act-btn ${it.favorite ? 'on' : ''}" onclick="handleFav('${it.id}')">${it.favorite ? '♥ 찜됨' : '♡ 찜'}</button>
+                <button type="button" class="act-btn ${isSelected ? 'on' : ''}" onclick="handleSelect('${it.id}')">${isSelected ? '✔ 선택됨' : '선택'}</button>
+                <button type="button" class="act-btn" onclick="handleFarewell('${it.id}')">안녕함</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = '<div class="empty-box">비어있어요</div>';
+      }
+    }
+
+    window.handleFav = async (id) => {
+      try { await app.toggleFavorite(id); } catch (e) { console.error(e); }
+      await renderList();
+    };
+
+    window.handleSelect = async (id) => {
+      try { await app.toggleSelected(id); } catch (e) { console.error(e); }
+      await renderList();
+    };
+
+    window.handleFarewell = async (id) => {
+      try { await app.moveToFarewell(id); } catch (e) { console.error(e); }
+      await renderList();
+    };
+
+    document.getElementById('addCosForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = document.getElementById('itemImgInput').files[0] || null;
+      const name = document.getElementById('itemNameInput').value.trim();
+      const cat = document.getElementById('itemCatInput').value;
+      if (!name) return;
+
+      try {
+        await app.addItem({ itemImage: file, itemName: name, itemCategori: cat });
+        e.target.reset();
+        await renderList();
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    document.querySelectorAll('#cosFilterBar .chip').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        document.querySelectorAll('#cosFilterBar .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.cat;
+        await renderList();
+      });
+    });
+
+    document.getElementById('cosDrawBtn').addEventListener('click', async () => {
+      try {
+        const res = await app.drawCosmetic(activeFilter);
+        if (!res || !res.item) {
+          document.getElementById('cosPickedName').textContent = '비어있어요';
+          document.getElementById('cosPickedComment').textContent = '"선택된 화장품이 없다냥!"';
+          return;
+        }
+        document.getElementById('cosPickedName').textContent = `[${res.item.itemCategori}] ${res.item.itemName}`;
+        document.getElementById('cosPickedComment').textContent = res.comment;
+      } catch (err) {
+        console.error(err);
+        document.getElementById('cosPickedName').textContent = '비어있어요';
+      }
+    });
+
+    renderList();
+  </script>
+</body>
+</html>

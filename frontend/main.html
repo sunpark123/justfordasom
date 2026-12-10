@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미유 다이어리 - 홈</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pink: #ffeaf1;
+      --cloud-top: #ffd2e2;
+      --cloud-bot: #ffe9f0;
+      --card-bg: #fff9fb;
+      --pink: #e56b8c;
+      --pink-dark: #c94b6e;
+      --soft-pink: #ffb8cc;
+      --border: #f3d4de;
+      --text: #4a353d;
+      --muted: #9a7e88;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      background: linear-gradient(180deg, #fff3f7 0%, var(--bg-pink) 100%);
+      font-family: 'Nunito', 'Jua', sans-serif;
+      color: var(--text);
+      padding-bottom: 76px;
+    }
+    .phone {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      background: var(--card-bg);
+      box-shadow: 0 18px 45px rgba(216, 112, 147, 0.16);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .privacy-blur .secret { filter: blur(6px); user-select: none; }
+
+    .header {
+      position: relative;
+      height: 228px;
+      background: linear-gradient(180deg, var(--cloud-top) 0%, var(--cloud-bot) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 999px;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .c1 { width: 74px; height: 22px; top: 56px; left: 22px; animation: floatCloud 6s ease-in-out infinite alternate; }
+    .c1::before { width: 32px; height: 32px; top: -14px; left: 10px; }
+    .c1::after { width: 24px; height: 24px; top: -10px; left: 36px; }
+    .c2 { width: 62px; height: 18px; top: 68px; right: 24px; animation: floatCloud 7s ease-in-out infinite alternate-reverse; }
+    .c2::before { width: 26px; height: 26px; top: -12px; left: 8px; }
+    .c2::after { width: 20px; height: 20px; top: -8px; left: 28px; }
+
+    .bubble {
+      position: relative;
+      background: #fff;
+      color: var(--pink-dark);
+      font-family: 'Jua', sans-serif;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      box-shadow: 0 6px 16px rgba(229, 107, 140, 0.18);
+      z-index: 4;
+      margin-bottom: 4px;
+      cursor: pointer;
+      max-width: 88%;
+      text-align: center;
+    }
+    .bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0;
+      border-style: solid;
+      border-color: #fff transparent transparent;
+    }
+
+    .miyu-svg {
+      width: 146px;
+      height: 124px;
+      z-index: 3;
+      animation: breathe 3s ease-in-out infinite;
+    }
+    .bottom-cloud {
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 100%;
+      height: 34px;
+      z-index: 4;
+    }
+
+    .main-body {
+      padding: 10px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+    .sec-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sec-link {
+      font-size: 11px;
+      color: var(--pink-dark);
+      text-decoration: none;
+      font-weight: 800;
+    }
+    .card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 8px 18px rgba(229, 107, 140, 0.07);
+    }
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 14px 8px;
+    }
+
+    .diary-row { display: flex; gap: 12px; align-items: center; }
+    .diary-thumb {
+      width: 74px; height: 74px; border-radius: 16px; background: #ffeaf1;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 24px;
+    }
+    .diary-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .fav-pill {
+      display: inline-block; background: #ffe1eb; color: var(--pink-dark);
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; margin-bottom: 5px;
+    }
+    .one-line { font-size: 13px; font-weight: 800; line-height: 1.4; }
+    .quick-write { display: flex; gap: 8px; margin-top: 10px; }
+    .quick-input {
+      flex: 1; border: 1.5px solid var(--border); border-radius: 14px; padding: 8px 11px;
+      font-family: inherit; font-size: 12px; font-weight: 700; outline: none; background: #fffcfd;
+    }
+    .quick-input:focus { border-color: var(--pink); }
+    .btn-pink {
+      border: none; border-radius: 14px; padding: 9px 14px;
+      background: linear-gradient(135deg, #f384a3 0%, var(--pink) 100%);
+      color: #fff; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1.5px solid var(--border); background: #fff; color: var(--muted);
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .chip.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+    .draw-box {
+      background: #fff4f8; border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; margin-top: 10px; text-align: center;
+    }
+    .draw-name { font-size: 14px; font-weight: 800; margin-top: 4px; }
+    .draw-comment {
+      margin-top: 6px; background: #fff; border-radius: 12px; padding: 7px 10px;
+      font-family: 'Jua', sans-serif; font-size: 12px; color: var(--pink-dark);
+    }
+
+    .cos-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .mini-cos {
+      min-width: 112px; border: 1.5px solid var(--border); border-radius: 16px;
+      padding: 8px; background: #fff9fb; text-align: center; flex-shrink: 0;
+    }
+    .mini-cos-img { width: 44px; height: 44px; border-radius: 12px; background: #ffe6ee; margin: 0 auto 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .mini-cos-img img { width: 100%; height: 100%; object-fit: cover; }
+    .mini-cos-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-cos-cat { font-size: 10px; color: var(--muted); font-weight: 700; }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 11px; }
+    .dow { color: var(--muted); font-weight: 800; }
+    .day { aspect-ratio: 1; border-radius: 10px; background: #fff7fa; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; }
+    .day.has { background: #ffe0ea; color: var(--pink-dark); font-weight: 800; }
+    .day.has::after { content: '♥'; font-size: 7px; color: var(--pink); }
+
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 420px;
+      height: 64px;
+      background: #ffeef4;
+      border-top: 1.5px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+    .tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      gap: 2px;
+    }
+    .tab span.ico { font-size: 17px; }
+    .tab.active { background: #ffd9e6; color: var(--pink-dark); }
+
+    @keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes floatCloud { from { transform: translateX(-5px); } to { transform: translateX(6px); } }
+  </style>
+</head>
+<body>
+  <div class="phone" id="phoneRoot">
+    <header class="header">
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+
+      <div class="bubble" id="fortuneBubble" title="누르면 새 운세/응원이 떠요"></div>
+
+      <svg class="miyu-svg" viewBox="0 0 200 165">
+        <path d="M48 68 L38 24 L80 48 Z" fill="#fff" stroke="#f7c6d4" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M52 60 L45 33 L72 48 Z" fill="#ffb6c9"/>
+        <path d="M152 68 L162 24 L120 48 Z" fill="#fff" stroke="#f7c6d4" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M148 60 L155 33 L128 48 Z" fill="#ffb6c9"/>
+        <ellipse cx="100" cy="92" rx="54" ry="44" fill="#fff" stroke="#f7c6d4" stroke-width="3"/>
+        <rect x="97" y="52" width="6" height="11" rx="3" fill="#ffb6c9"/>
+        <ellipse cx="66" cy="100" rx="9" ry="5.5" fill="#ff9eb5" opacity="0.55"/>
+        <ellipse cx="134" cy="100" rx="9" ry="5.5" fill="#ff9eb5" opacity="0.55"/>
+        <circle cx="77" cy="88" r="7" fill="#4a353d"/>
+        <circle cx="74.5" cy="85.5" r="2.5" fill="#fff"/>
+        <circle cx="123" cy="88" r="7" fill="#4a353d"/>
+        <circle cx="120.5" cy="85.5" r="2.5" fill="#fff"/>
+        <path d="M96 97 Q100 94 104 97 Q102 101 100 101 Q98 101 96 97 Z" fill="#ff7597"/>
+        <path d="M90 104 Q95 110 100 103 Q105 110 110 104" fill="none" stroke="#6e4e58" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+
+      <svg class="bottom-cloud" viewBox="0 0 400 38" preserveAspectRatio="none">
+        <path d="M0,22 Q45,4 90,20 Q140,3 190,21 Q245,4 300,20 Q355,6 400,20 L400,38 L0,38 Z" fill="#fff9fb"/>
+      </svg>
+    </header>
+
+    <main class="main-body">
+      <div>
+        <div class="sec-title">
+          <span>📖 오늘의 일기 & 한 줄</span>
+          <a href="diary.html" class="sec-link">일기장 열기 →</a>
+        </div>
+        <div class="card">
+          <div id="todayDiarySummary"></div>
+          <div class="quick-write">
+            <input type="text" id="quickOneLine" class="quick-input" placeholder="오늘 하루 한 줄 남기기..." />
+            <button type="button" class="btn-pink" id="quickSaveBtn">저장</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">
+          <span>🎰 미유의 랜덤 화장품 뽑기</span>
+          <a href="cosmetics.html" class="sec-link">목록 관리 →</a>
+        </div>
+        <div class="card">
+          <div class="chips" id="homeFilterChips">
+            <button type="button" class="chip active" data-cat="ALL">전체</button>
+            <button type="button" class="chip" data-cat="립">립</button>
+            <button type="button" class="chip" data-cat="블러셔">블러셔</button>
+            <button type="button" class="chip" data-cat="아이">아이</button>
+            <button type="button" class="chip" data-cat="베이스">베이스</button>
+          </div>
+          <button type="button" class="btn-pink" style="width:100%;" id="homeDrawBtn">🐾 미유가 골라주기!</button>
+          <div class="draw-box">
+            <div class="draw-name" id="homeDrawResult">버튼을 눌러 오늘의 템을 뽑아보세요</div>
+            <div class="draw-comment" id="homeDrawComment">"어떤 게 나올지 미유도 두근두근하다냥!"</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">
+          <span>💄 화장품 관리함</span>
+          <a href="cosmetics.html" class="sec-link">전체 보기 →</a>
+        </div>
+        <div class="card" id="homeCosBox"></div>
+      </div>
+
+      <div>
+        <div class="sec-title">
+          <span>🗓️ 이번 달 모아보기</span>
+          <a href="diary.html" class="sec-link">날짜별 보기 →</a>
+        </div>
+        <div class="card">
+          <div class="cal-grid" id="homeMiniCal"></div>
+        </div>
+      </div>
+    </main>
+
+    <nav class="tabbar">
+      <a href="main.html" class="tab active"><span class="ico">🐾</span><span>홈</span></a>
+      <a href="cosmetics.html" class="tab"><span class="ico">💄</span><span>화장품</span></a>
+      <a href="diary.html" class="tab"><span class="ico">📖</span><span>일기</span></a>
+      <a href="more.html" class="tab"><span class="ico">•••</span><span>더보기</span></a>
+    </nav>
+  </div>
+
+  <script src="main.js"></script>
+  <script>
+    const app = window.MiyuApp;
+    let selectedCat = 'ALL';
+
+    function paintPrivacy() {
+      document.getElementById('phoneRoot').classList.toggle('privacy-blur', app.isPrivacyMode());
+    }
+
+    function paintFortune() {
+      document.getElementById('fortuneBubble').textContent = app.getFortune() || '비어있어요';
+    }
+
+    function paintTodaySummary() {
+      const box = document.getElementById('todayDiarySummary');
+      const entry = app.loadDiaries()[app.getTodayKey()];
+      if (!entry || (!entry.oneLine && !entry.content && !entry.photo)) {
+        box.innerHTML = '<div class="empty-msg">비어있어요</div>';
+        return;
+      }
+      box.innerHTML = `
+        <div class="diary-row secret">
+          <div class="diary-thumb">${entry.photo ? `<img src="${entry.photo}" alt="오늘 사진">` : '🌸'}</div>
+          <div>
+            ${entry.favoriteItem ? `<div class="fav-pill">♥ 애정템: ${entry.favoriteItem}</div>` : ''}
+            <div class="one-line">${entry.oneLine || '(한 줄 없음)'}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function paintCosStrip() {
+      const box = document.getElementById('homeCosBox');
+      const items = app.loadItems();
+      if (!items.length) {
+        box.innerHTML = '<div class="empty-msg">비어있어요</div>';
+        return;
+      }
+      box.innerHTML = `
+        <div class="cos-strip secret">
+          ${items.slice(0, 6).map(it => `
+            <div class="mini-cos">
+              <div class="mini-cos-img">${it.itemImage ? `<img src="${it.itemImage}" alt="${it.itemName}">` : '✨'}</div>
+              <div class="mini-cos-name">${it.favorite ? '♥ ' : ''}${it.itemName}</div>
+              <div class="mini-cos-cat">${it.itemCategori}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function paintMiniCal() {
+      const grid = document.getElementById('homeMiniCal');
+      grid.innerHTML = '';
+      ['일','월','화','수','목','금','토'].forEach(d => {
+        const el = document.createElement('div');
+        el.className = 'dow';
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const first = new Date(y, m, 1).getDay();
+      const last = new Date(y, m + 1, 0).getDate();
+      const diaries = app.loadDiaries();
+
+      for (let i = 0; i < first; i++) grid.appendChild(document.createElement('div'));
+      for (let day = 1; day <= last; day++) {
+        const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const cell = document.createElement('div');
+        cell.className = 'day' + (diaries[key] ? ' has' : '');
+        cell.textContent = day;
+        grid.appendChild(cell);
+      }
+    }
+
+    document.getElementById('fortuneBubble').addEventListener('click', async () => {
+      try {
+        await app.refreshFortune();
+      } catch (e) {
+        console.error(e);
+      }
+      paintFortune();
+    });
+
+    document.getElementById('quickSaveBtn').addEventListener('click', async () => {
+      const line = document.getElementById('quickOneLine').value.trim();
+      const prev = app.loadDiaries()[app.getTodayKey()] || {};
+      try {
+        await app.saveTodayDiary({
+          oneLine: line || prev.oneLine || '',
+          content: prev.content || '',
+          favoriteItem: prev.favoriteItem || '',
+          photo: prev.photo || ''
+        });
+        document.getElementById('quickOneLine').value = '';
+        paintTodaySummary();
+        paintMiniCal();
+      } catch (e) {
+        console.error(e);
+      }
+    });
+
+    document.querySelectorAll('#homeFilterChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#homeFilterChips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        selectedCat = btn.dataset.cat;
+      });
+    });
+
+    document.getElementById('homeDrawBtn').addEventListener('click', async () => {
+      try {
+        const res = await app.drawCosmetic(selectedCat);
+        if (!res || !res.item) {
+          document.getElementById('homeDrawResult').textContent = '비어있어요';
+          document.getElementById('homeDrawComment').textContent = '"뽑을 수 있는 화장품이 없다냥!"';
+          return;
+        }
+        document.getElementById('homeDrawResult').textContent = `[${res.item.itemCategori}] ${res.item.itemName}`;
+        document.getElementById('homeDrawComment').textContent = res.comment;
+      } catch (e) {
+        console.error(e);
+        document.getElementById('homeDrawResult').textContent = '비어있어요';
+      }
+    });
+
+    async function initHome() {
+      const now = new Date();
+      try { await app.fetchPrivacyMode(); } catch (e) { console.error(e); }
+      paintPrivacy();
+
+      try { await app.fetchFortune(false); } catch (e) { console.error(e); }
+      paintFortune();
+
+      try { await app.fetchAllItems(); } catch (e) { console.error(e); }
+      paintCosStrip();
+
+      try {
+        await app.fetchDiariesByMonth(now.getFullYear(), now.getMonth() + 1);
+        await app.getDiaryByDate(app.getTodayKey());
+      } catch (e) {
+        console.error(e);
+      }
+      paintTodaySummary();
+      paintMiniCal();
+    }
+
+    initHome();
+  </script>
+</body>
+</html>
