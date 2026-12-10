@@ -3,7 +3,7 @@
   // 1. API 서버 호스트 / 포트 / 프로토콜 변수 관리
   // =========================================================
   let apiProtocol = 'https'; // 'http' 또는 'https'
-  let apiHost = ''; // 배포 시 서버 도메인이나 IP로 변경
+  let apiHost = 'justfordasom.vercel.app'; // 배포 시 서버 도메인이나 IP로 변경
   let apiPort = null; // Node 서버 포트 (없으면 '' 또는 null)
 
   function getApiBaseUrl() {
