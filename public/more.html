@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미유 다이어리 - 더보기</title>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pink: #ffeaf1; --card-bg: #fff9fb; --header-top: #ffd2e2; --header-bot: #ffe9f0;
+      --pink: #e56b8c; --pink-dark: #c94b6e; --border: #f3d4de; --text: #4a353d; --muted: #9a7e88;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; display: flex; justify-content: center;
+      background: linear-gradient(180deg, #fff3f7 0%, var(--bg-pink) 100%);
+      font-family: 'Nunito', 'Jua', sans-serif; color: var(--text); padding-bottom: 76px;
+    }
+    .phone {
+      width: 100%; max-width: 420px; min-height: 100vh; background: var(--card-bg);
+      box-shadow: 0 18px 45px rgba(216,112,147,0.16); display: flex; flex-direction: column;
+    }
+    .header {
+      background: linear-gradient(180deg, var(--header-top) 0%, var(--header-bot) 100%);
+      padding: 20px 18px 22px; border-bottom: 1.5px solid var(--border);
+    }
+    .header h1 { font-size: 20px; font-weight: 800; }
+    .header p { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 3px; }
+    .body { padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 22px;
+      padding: 14px; box-shadow: 0 8px 18px rgba(229,107,140,0.07);
+    }
+    .card-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+    .btn-pink {
+      border: none; border-radius: 14px; padding: 9px 14px;
+      background: linear-gradient(135deg, #f384a3 0%, var(--pink) 100%);
+      color: #fff; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .fortune-box {
+      background: #fff5f8; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; font-family: 'Jua', sans-serif; font-size: 13px; color: var(--pink-dark); margin-bottom: 10px;
+    }
+    .fw-item {
+      display: flex; justify-content: space-between; align-items: center;
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; background: #fffcfd; margin-bottom: 8px;
+    }
+    .fw-name { font-size: 13px; font-weight: 800; }
+    .fw-date { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .restore-btn {
+      border: 1px solid var(--border); background: #ffe4ed; color: var(--pink-dark);
+      border-radius: 10px; padding: 5px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .empty-msg { text-align: center; color: var(--muted); font-size: 13px; font-weight: 800; padding: 12px; }
+
+    .tabbar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 420px; height: 64px; background: #ffeef4;
+      border-top: 1.5px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 20;
+    }
+    .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: var(--muted); font-size: 11px; font-weight: 800; gap: 2px; }
+    .tab span.ico { font-size: 17px; }
+    .tab.active { background: #ffd9e6; color: var(--pink-dark); }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <header class="header">
+      <h1>••• 더보기</h1>
+      <p>안녕 기록함, 미유 운세, 비밀 모드를 모아봤어요</p>
+    </header>
+
+    <div class="body">
+      <div class="card">
+        <div class="card-title">🐾 미유의 한줄 운세/응원</div>
+        <div class="fortune-box" id="moreFortuneText"></div>
+        <button type="button" class="btn-pink" id="nextFortuneBtn">새 운세/응원 뽑기</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🙈 비밀 블러 모드</div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:10px;" id="privacyStatusText"></p>
+        <button type="button" class="btn-pink" id="togglePrivacyBtn">모드 전환하기</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🫧 공병·안녕 기록함</div>
+        <div id="farewellBox"></div>
+      </div>
+    </div>
+
+    <nav class="tabbar">
+      <a href="main.html" class="tab"><span class="ico">🐾</span><span>홈</span></a>
+      <a href="cosmetics.html" class="tab"><span class="ico">💄</span><span>화장품</span></a>
+      <a href="diary.html" class="tab"><span class="ico">📖</span><span>일기</span></a>
+      <a href="more.html" class="tab active"><span class="ico">•••</span><span>더보기</span></a>
+    </nav>
+  </div>
+
+  <script src="main.js"></script>
+  <script>
+    const app = window.MiyuApp;
+
+    function paintFortune() {
+      document.getElementById('moreFortuneText').textContent = app.getFortune() || '비어있어요';
+    }
+
+    function paintPrivacy() {
+      const on = app.isPrivacyMode();
+      document.getElementById('privacyStatusText').textContent = on
+        ? '현재 비밀 블러 모드가 켜져 있어요 (홈 화면 기록 흐림 처리).'
+        : '현재 비밀 블러 모드가 꺼져 있어요.';
+    }
+
+    function paintFarewell() {
+      const box = document.getElementById('farewellBox');
+      const list = app.loadFarewell();
+      if (!list || !list.length) {
+        box.innerHTML = '<div class="empty-msg">비어있어요</div>';
+        return;
+      }
+      box.innerHTML = list.map(it => `
+        <div class="fw-item">
+          <div>
+            <div class="fw-name">[${it.itemCategori}] ${it.itemName}</div>
+            <div class="fw-date">안녕한 날: ${it.byeDate || '-'}</div>
+          </div>
+          <button type="button" class="restore-btn" onclick="handleRestore('${it.id}')">되돌리기</button>
+        </div>
+      `).join('');
+    }
+
+    window.handleRestore = async (id) => {
+      try { await app.restoreFarewell(id); } catch (e) { console.error(e); }
+      paintFarewell();
+    };
+
+    document.getElementById('nextFortuneBtn').addEventListener('click', async () => {
+      try { await app.refreshFortune(); } catch (e) { console.error(e); }
+      paintFortune();
+    });
+
+    document.getElementById('togglePrivacyBtn').addEventListener('click', async () => {
+      try { await app.togglePrivacyMode(); } catch (e) { console.error(e); }
+      paintPrivacy();
+    });
+
+    async function initMore() {
+      try { await app.fetchFortune(false); } catch (e) { console.error(e); }
+      paintFortune();
+
+      try { await app.fetchPrivacyMode(); } catch (e) { console.error(e); }
+      paintPrivacy();
+
+      try { await app.fetchFarewellItems(); } catch (e) { console.error(e); }
+      paintFarewell();
+    }
+
+    initMore();
+  </script>
+</body>
+</html>
