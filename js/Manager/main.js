@@ -2,7 +2,6 @@ import express from "express";
 import Service from "../Service/Service.js";
 
 const app = express();
-const PORT = 3000;
 
 app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ extended: true, limit: "15mb" }));
@@ -156,6 +155,5 @@ app.patch("/togglePrivacy", async (req, res) => {
   res.send(result);
 });
 
-app.listen(PORT, () => {
-  console.log(`서버 실행 중: ${PORT}`);
-});
+
+export default app;
