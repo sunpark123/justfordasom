@@ -1,5 +1,5 @@
 import express from "express";
-import Service from "../Service/Service.js";
+import Service from "./js/Service/Service.js";
 
 const app = express();
 
